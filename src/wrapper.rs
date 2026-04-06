@@ -156,3 +156,52 @@ mod tests {
         assert!(err.contains("Invalid UUID"));
     }
 }
+
+#[cfg(feature = "sqlx")]
+mod sqlx_impl {
+    use super::*;
+    use sqlx::{
+        Database, Decode, Encode, Type, ValueRef,
+        encode::{Encode, IsNull},
+        error::BoxDynError,
+    };
+
+    // Type implementation - maps to TEXT
+    impl<T: Prefix, DB: Database> Type<DB> for Puuid<T>
+    where
+        str: Type<DB>,
+    {
+        fn type_info() -> <DB as Database>::TypeInfo {
+            <str as Type<DB>>::type_info()
+        }
+
+        fn compatible(ty: &<DB as Database>::TypeInfo) -> bool {
+            <str as Type<DB>>::compatible(ty)
+        }
+    }
+
+    // Decode - convert DB string to Puuid
+    impl<'r, T: Prefix, DB: Database> Decode<'r, DB> for Puuid<T>
+    where
+        &'r str: Decode<'r, DB>,
+    {
+        fn decode(value: <DB as Database>::ValueRef<'r>) -> Result<Self, BoxDynError> {
+            let s = <&str as Decode<DB>>::decode(value)?;
+            let puuid = Self::from_str(s).map_err(|e| BoxDynError::from(e))?;
+            Ok(puuid)
+        }
+    }
+
+    // Encode - convert Puuid to DB string
+    impl<'q, T: Prefix, DB: Database> Encode<'q, DB> for Puuid<T>
+    where
+        String: Encode<'q, DB>,
+    {
+        fn encode_by_ref(
+            &self,
+            buf: &mut <DB as Database>::ArgumentBuffer<'q>,
+        ) -> Result<IsNull, BoxDynError> {
+            <String as Encode<DB>>::encode(self.to_string(), buf)
+        }
+    }
+}

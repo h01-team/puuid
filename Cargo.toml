@@ -13,6 +13,7 @@ readme = "README.md"
 default = ["std", "v7"]
 std = ["uuid/std"]
 serde = ["dep:serde"]
+sqlx = ["dep:sqlx", "std"]
 v1 = ["uuid/v1"]
 v3 = ["uuid/v3"]
 v4 = ["uuid/v4"]
@@ -24,3 +25,4 @@ v8 = ["uuid/v8"]
 [dependencies]
 uuid = { version = "1.0", default-features = false }
 serde = { version = "1.0", optional = true }
+sqlx = { version = "0.8.6", default-features = false, optional = true }
