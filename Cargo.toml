@@ -1,6 +1,6 @@
 [package]
 name = "puuid"
-version = "0.1.1"
+version = "0.2.0"
 edition = "2024"
 authors = ["Harihar Nautiyal <me@hariharnautiyal.com>"]
 repository = "https://github.com/h01-team/puuid"

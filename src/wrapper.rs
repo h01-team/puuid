@@ -161,7 +161,7 @@ mod tests {
 mod sqlx_impl {
     use super::*;
     use sqlx::{
-        Database, Decode, Encode, Type, ValueRef,
+        Database, Decode, Type,
         encode::{Encode, IsNull},
         error::BoxDynError,
     };
